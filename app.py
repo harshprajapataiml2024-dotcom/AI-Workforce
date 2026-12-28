@@ -2,7 +2,7 @@ import os,json,sqlite3,urllib.request,uuid,math,threading
 from urllib.parse import urlparse
 from pathlib import Path
 from fastapi import FastAPI,HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse,FileResponse
 from pydantic import BaseModel
 from dotenv import load_dotenv
 load_dotenv(); app=FastAPI(); ROOT=Path(__file__).parent
@@ -45,6 +45,11 @@ class Task(BaseModel):
  demo:bool=False
 @app.get('/')
 def home():return HTMLResponse((ROOT/'index.html').read_text(encoding='utf-8'))
+@app.get('/assets/robot.png')
+def robot_art():
+ path=ROOT/'assets'/'robot.png'
+ if not path.is_file():raise HTTPException(404,'Robot artwork unavailable')
+ return FileResponse(path,media_type='image/png')
 @app.get('/roles')
 def roles():return ROLES
 @app.get("/organization")
